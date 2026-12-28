@@ -1,0 +1,6 @@
+PyQt6
+google-genai
+sounddevice
+numpy
+psutil
+playwright
