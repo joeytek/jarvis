@@ -21,3 +21,73 @@ Screenshots and prompts are sent to Google when you use it.
     ~/jarvis-voice/bin/pip install --no-deps openwakeword==0.6.0
     ~/jarvis-voice/bin/pip install onnxruntime numpy scipy scikit-learn requests tqdm
     ~/jarvis-voice/bin/python -c "from openwakeword.utils import download_models; download_models(['hey_jarvis'])"
+
+---
+
+# 🚀 JARVIS V4.1
+
+A futuristic AI-powered desktop assistant for Linux Mint, featuring a voice-reactive 3D holographic interface.
+
+## ✨ Features
+
+- 3D holographic reactor
+- Real-time microphone-reactive animations
+- Hey Jarvis wake-word detection
+- Continuous hands-free conversations
+- Gemini AI integration
+- Screen recognition and analysis
+- Natural voice synthesis
+- Smart application launching
+- Live CPU, RAM, disk and battery monitoring
+- Transparent desktop interface
+- Floating mini assistant
+- Fullscreen mode
+
+## ⌨️ Keyboard Shortcuts
+
+| Shortcut | Function |
+|----------|----------|
+| F11 | Fullscreen |
+| Esc | Exit fullscreen or cancel recording |
+| Ctrl + G | Glass mode |
+| Ctrl + M | Mini mode |
+| Ctrl + P | Always on top |
+| Ctrl + H | Chat history |
+| Ctrl + B | Borderless mode |
+
+## ▶️ Launch V4.1
+
+After completing the required API and voice configuration:
+
+```bash
+cd ~/jarvis
+source ~/.config/jarvis.env
+python3 jarvis_v3.py
+```
+
+## 🔒 Privacy
+
+- Wake-word detection runs locally.
+- Voice commands and optional screenshots are processed by Gemini.
+- Trusted applications can launch automatically.
+- Other supported desktop actions require confirmation.
+- API keys must remain outside the repository.
+
+## 🛠️ Technologies
+
+- Python
+- Tkinter
+- Google Gemini
+- Piper TTS
+- OpenWakeWord
+- Linux Mint
+- X11
+
+## 👨‍💻 Developer
+
+**Joey Asiedu**
+
+GitHub: https://github.com/joeytek
+
+Version: 4.1
+

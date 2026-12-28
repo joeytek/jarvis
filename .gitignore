@@ -1,3 +1,36 @@
 .env
 __pycache__/
 *.log
+
+# Private configuration
+.env
+.env.*
+*.env
+secrets.json
+credentials.json
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Development backups
+backups*/
+*_backup*.py
+*_before_*.py
+*.save
+*.bak
+install_v4.py
+
+# Private recordings and logs
+*.wav
+*.mp3
+*.log
+screenshots/
+recordings/
+
+# Local AI models
+*.onnx
+*.gguf
