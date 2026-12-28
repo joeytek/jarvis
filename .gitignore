@@ -1,2 +1,16 @@
 __pycache__/
+*.py[cod]
+*.db*
+*.sqlite*
+*.wav
+*.log
+.env*
 *.env
+.venv/
+venv/
+*.key
+*.bak
+backups*/
+before_*/
+*recovery*codes*
+*.zip

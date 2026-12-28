@@ -1,3 +1,4 @@
+import os, webbrowser
 import subprocess
 import datetime
 import re
@@ -30,6 +31,10 @@ APPS = {
     ]
 }
 
+if os.name == "nt":
+    APPS = {k: v for k, v in APPS.items() if v[0] == "xdg-open"}
+    APPS.update({"calculator": ["calc.exe"], "text editor": ["notepad.exe"]})
+
 TRUSTED = {
     "gnome-calendar": "calendar",
     "gnome-calculator": "calculator",
@@ -47,6 +52,8 @@ def launch(name):
     if name not in APPS:
         return False
 
+    if APPS[name][0] == "xdg-open":
+        return webbrowser.open(APPS[name][1], new=2)
     subprocess.Popen(
         APPS[name],
         start_new_session=True,
@@ -127,17 +134,3 @@ def trusted_action(data):
                     return launch(name)
 
     return False
-
-import os
-if os.name == "nt":
-    APPS = {k: v[-1] for k, v in APPS.items() if v[0] == "xdg-open"}
-    APPS.update({"calculator": "calc.exe", "chrome": "chrome.exe", "google chrome": "chrome.exe",
-                 "firefox": "firefox.exe", "vs code": "code", "vscode": "code",
-                 "terminal": "powershell.exe", "text editor": "notepad.exe", "spotify": "spotify:"})
-
-    def launch(name):
-        target = APPS.get(name.lower().strip())
-        if not target:
-            return False
-        os.startfile(target)
-        return True

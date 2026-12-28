@@ -1,19 +1,24 @@
-import asyncio, re, threading
+import asyncio, re, threading, webbrowser
+from browser_config import choice, launch_spec
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
 
-PROFILE = Path.home() / ".local/share/jarvis-chrome"
+PROFILE_ROOT = Path.home() / ".local/share"
 ACTIONS = ["open", "search_youtube", "search_google", "select_result", "play", "pause",
-           "video_volume", "back", "forward", "scroll_down", "scroll_up", "new_tab",
+           "fullscreen", "exit_fullscreen", "video_volume", "back", "forward", "scroll_down", "scroll_up", "new_tab",
            "close_tab", "switch_tab", "click", "read_page"]
 RISKY = re.compile(r"submit|finish|turn in|buy|pay|order|checkout|purchase|send|post|publish|"
                    r"delete|remove|confirm|sign.?out|log.?out|install|subscribe", re.I)
 
 def safe_url(value):
     value = value.strip()
+    if not value or any(c.isspace() or ord(c)<32 for c in value):
+        raise ValueError("Invalid web address.")
+    if "://" not in value and re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", value) and not re.match(r"^[^:]+:[0-9]+(/|$)", value):
+        raise ValueError("Use a web address.")
     if "://" not in value:
         value = "https://" + value
-    if urlparse(value).scheme not in ("http", "https") or " " in value:
+    if urlparse(value).scheme not in ("http", "https") or not urlparse(value).hostname:
         raise ValueError("Only normal web addresses are allowed.")
     return value
 
@@ -49,9 +54,11 @@ class Browser:
         if self.context is None:
             from playwright.async_api import async_playwright
             self.playwright = self.playwright or await async_playwright().start()
-            self.context = await self.playwright.chromium.launch_persistent_context(
-                str(PROFILE), channel="chrome", headless=False, no_viewport=True,
-                chromium_sandbox=True)
+            name = choice()
+            engine, opts = launch_spec(name)
+            profile = PROFILE_ROOT / ("jarvis-" + name)
+            self.context = await getattr(self.playwright, engine).launch_persistent_context(
+                str(profile), headless=False, no_viewport=True, **opts)
             self.context.on("close", lambda *_: setattr(self, "context", None))
             self.context.on("page", lambda p: setattr(self, "page", p))
             self.page = None
@@ -79,6 +86,20 @@ class Browser:
         return await video.evaluate(script, arg)
 
     async def act(self, action, value):
+        if action in ("search_youtube","search_google"):
+            self.results = []
+        if choice() == "default":
+            if action == "open":
+                url = safe_url(value)
+            elif action == "search_youtube":
+                url = "https://www.youtube.com/results?" + urlencode({"search_query": value})
+            elif action == "search_google":
+                url = "https://www.google.com/search?" + urlencode({"q": value})
+            else:
+                return "Unavailable in default browser mode. Select a managed browser for tab or video control."
+            if await asyncio.to_thread(webbrowser.open, url, new=2):
+                return "Sent to default browser. Page contents and playback are unverified."
+            return "Failed to launch the default browser."
         await self.ensure()
         page = self.page
         if action == "open":
@@ -101,6 +122,28 @@ class Browser:
             if paused != (action == "pause"):
                 return "Failed: the video did not " + action
             return "Verified: video is " + ("paused." if paused else "playing.")
+        elif action in ("fullscreen", "exit_fullscreen"):
+            await page.bring_to_front()
+            want = action == "fullscreen"
+            check = """() => {
+                const f = document.fullscreenElement;
+                return !!f && (f.matches('video') || !!f.querySelector('video'));
+            }"""
+            if await page.evaluate(check) != want:
+                if want:
+                    video = page.locator("video:visible").first
+                    await video.wait_for(timeout=5000)
+                    await video.hover(timeout=3000)
+                    button = page.locator("#movie_player .ytp-fullscreen-button:visible").first
+                    if await button.count():
+                        await button.click(timeout=3000)
+                    else:
+                        await video.evaluate("v => v.requestFullscreen()")
+                else:
+                    await page.evaluate("() => document.exitFullscreen()")
+                await page.wait_for_function(
+                    "wanted => (" + check + ")() === wanted", arg=want, timeout=4000)
+            return "Verified: video fullscreen " + ("on." if want else "off.")
         elif action == "video_volume":
             level = max(0, min(100, int(value)))
             got = await self.video("(v, n) => { v.muted = false; v.volume = n; return v.volume; }", level / 100)

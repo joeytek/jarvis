@@ -1,6 +1,6 @@
-PyQt6
-google-genai
-sounddevice
-numpy
-psutil
-playwright
+PyQt6>=6.6,<7
+google-genai>=3.12,<4
+numpy>=1.26
+psutil>=5.9
+sounddevice>=0.4.6
+playwright>=1.49,<2
