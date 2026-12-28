@@ -51,6 +51,9 @@ def work(image):
                      "parts": [{"text": m["content"]}]} for m in history]
         if image:
             contents[-1]["parts"].append({"inlineData": {"mimeType": "image/png", "data": image}})
+        sound = state.pop("audio", None)
+        if sound:
+            contents[-1]["parts"].append({"inlineData": {"mimeType": "audio/wav", "data": sound}})
         body = {"systemInstruction": {"parts": [{"text": SYSTEM}]}, "contents": contents,
                 "generationConfig": {"responseMimeType": "application/json"}}
         name = os.getenv("JARVIS_ONLINE_MODEL", "gemini-3.8-flash")
@@ -119,6 +122,32 @@ def poll():
         except Exception as e:
             say(f"Error: {e}")
     root.after(100, poll)
+
+def talk():
+    rec = state.get("rec")
+    if not rec:
+        if state["busy"]: return
+        state["rec"] = subprocess.Popen(["arecord", "-q", "-f", "S16_LE", "-r", "16000",
+                                         "-c", "1", "-d", "30", "/tmp/jarvis_mic.wav"])
+        state["busy"] = True
+        button.config(text="Stop and send")
+        return
+    rec.send_signal(2); rec.wait(); state["rec"] = None
+    button.config(text="Talk")
+    try:
+        with open("/tmp/jarvis_mic.wav", "rb") as f:
+            state["audio"] = base64.b64encode(f.read()).decode()
+    except OSError as e:
+        state["busy"] = False
+        return say(f"Recording failed: {e}")
+    say("You: (voice command)")
+    del history[:-10]
+    history.append({"role": "user", "content": "Do what I ask in the attached audio. Begin 'say' by repeating what you heard."})
+    if see.get(): root.withdraw()
+    root.after(600, start)
+
+button = tk.Button(root, text="Talk", command=talk)
+button.pack(pady=(0, 10))
 
 entry.bind("<Return>", send)
 say("JARVIS: Ready, sir.")
