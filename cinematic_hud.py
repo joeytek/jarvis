@@ -1,3 +1,4 @@
+from platform_engine import get_stats, SYSTEM
 from reactor_3d import Reactor3D
 import tkinter as tk
 import math
@@ -68,7 +69,7 @@ def install_cinematic(root, hud, log, entry, state, button):
 
     title = tk.Label(
         toolbar,
-        text="  J . A . R . V . I . S    /    V4",
+        text="  J . A . R . V . I . S    /    V5",
         bg="#03111c",
         fg=CYAN,
         font=("DejaVu Sans Mono", 11, "bold")
@@ -391,58 +392,24 @@ def install_cinematic(root, hud, log, entry, state, button):
     hud.bind("<ButtonPress-1>", begin_drag)
     hud.bind("<B1-Motion>", move)
 
+
     def telemetry():
 
         try:
 
-            cpu = list(map(
-                int,
-                Path("/proc/stat").read_text()
-                .splitlines()[0].split()[1:9]
-            ))
+            data = get_stats()
 
-            total = sum(cpu)
-            idle = cpu[3] + cpu[4]
+            stats[0] = data["cpu"]
+            stats[1] = data["ram"]
+            stats[2] = data["disk"]
+            stats[3] = data["battery"]
 
-            if previous[0]:
+        except Exception as error:
 
-                dt = total - previous[0][0]
-                di = idle - previous[0][1]
-
-                if dt > 0:
-                    stats[0] = max(
-                        0, min(100, 100*(1-di/dt))
-                    )
-
-            previous[0] = total, idle
-
-            memory = {}
-
-            for line in Path("/proc/meminfo").read_text().splitlines():
-
-                parts = line.split()
-
-                memory[parts[0].strip(":")] = int(parts[1])
-
-            stats[1] = 100 * (
-                1-memory["MemAvailable"]/memory["MemTotal"]
-            )
-
-            disk = shutil.disk_usage(Path.home())
-
-            stats[2] = 100*disk.used/disk.total
-
-            for path in Path(
-                "/sys/class/power_supply"
-            ).glob("BAT*/capacity"):
-
-                stats[3] = int(path.read_text().strip())
-                break
-
-        except Exception:
-            pass
+            print("Monitoring error:", error)
 
         root.after(1500, telemetry)
+
 
     telemetry()
 
@@ -717,7 +684,7 @@ def install_cinematic(root, hud, log, entry, state, button):
 
             text(
                 w*0.12, 47,
-                "LINUX MINT",
+                SYSTEM.upper(),
                 9, "#559aae"
             )
 
@@ -732,7 +699,7 @@ def install_cinematic(root, hud, log, entry, state, button):
 
             text(
                 w*0.11, h-24,
-                "JARVIS / V4",
+                "JARVIS / V5",
                 9,
                 DIM
             )
