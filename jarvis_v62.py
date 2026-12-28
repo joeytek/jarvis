@@ -105,7 +105,7 @@ def config(voice="Charon", interrupt=False):
         tools=[{"function_declarations": [
             {"name":"open_folder","description":"Open a folder in the home directory and list it.",
              "parameters":{"type":"OBJECT","properties":{"folder":{"type":"STRING"}},"required":["folder"]}},
-            {"name":"run_command","description":"Run a bash command after on-screen approval.",
+            {"name":"run_command","description":("Run a PowerShell" if os.name=="nt" else "Run a bash")+" command after on-screen approval.",
              "parameters":{"type":"OBJECT","properties":{"command":{"type":"STRING"}},"required":["command"]}},
             {"name":"browser","description":"Control the Jarvis Chrome window. value holds the URL, "
              "search words, result or tab number, volume 0-100, or link text.",

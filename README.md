@@ -45,3 +45,14 @@ Read every command before clicking Yes.
 
 ## Coming next
 System volume and brightness, window control, memory and coding tools.
+
+## Windows (experimental, not yet tested)
+Install Python 3.12, Git and Google Chrome, then in PowerShell:
+
+    git clone https://github.com/joeytek/jarvis.git
+    cd jarvis
+    py -3.12 -m venv venv
+    venv\Scripts\pip install -r requirements.txt
+    setx GEMINI_API_KEY "your-key"
+
+Open a new window and run `run.bat`. The "Hey Jarvis" wake word is Linux only for now.

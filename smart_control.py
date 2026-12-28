@@ -127,3 +127,17 @@ def trusted_action(data):
                     return launch(name)
 
     return False
+
+import os
+if os.name == "nt":
+    APPS = {k: v[-1] for k, v in APPS.items() if v[0] == "xdg-open"}
+    APPS.update({"calculator": "calc.exe", "chrome": "chrome.exe", "google chrome": "chrome.exe",
+                 "firefox": "firefox.exe", "vs code": "code", "vscode": "code",
+                 "terminal": "powershell.exe", "text editor": "notepad.exe", "spotify": "spotify:"})
+
+    def launch(name):
+        target = APPS.get(name.lower().strip())
+        if not target:
+            return False
+        os.startfile(target)
+        return True
