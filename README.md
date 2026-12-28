@@ -1,7 +1,7 @@
 # J.A.R.V.I.S. 6.2
 
 A voice-controlled desktop assistant for Linux Mint with an animated holographic HUD.
-Built by [joeytek](https://github.com/joeytek). Still in development.
+Built by [joeytek](https://github.com/joeytek).
 
 ## Features
 - Live voice and typed conversations (Gemini Live)
