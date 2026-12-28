@@ -118,7 +118,7 @@ def poll():
             history.append({"role": "assistant", "content": text})
             d = json.loads(text)
             say("JARVIS: " + str(d.get("say", "")))
-            subprocess.Popen([os.path.join(os.path.dirname(os.path.abspath(__file__)), "speak.sh"), str(d.get("say", ""))])
+            state["speaker"] = subprocess.Popen([os.path.join(os.path.dirname(os.path.abspath(__file__)), "speak.sh"), str(d.get("say", ""))])
             act(d)
         except Exception as e:
             say(f"Error: {e}")
@@ -178,4 +178,21 @@ if os.path.exists(py):
 
 entry.bind("<Return>", send)
 say("JARVIS: Ready, sir.")
-animate(); poll(); root.mainloop()
+from hud_upgrade import install_hud
+
+install_hud(root, hud, log, entry, state, button)
+
+try:
+    state["speaker"] = subprocess.Popen([
+        os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "speak.sh"
+        ),
+        "Welcome back Joey. Jarvis is online and ready."
+    ])
+except OSError as error:
+    say(str(error))
+
+poll()
+root.mainloop()
+
