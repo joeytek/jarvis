@@ -4,3 +4,4 @@ numpy>=1.26
 psutil>=5.9
 sounddevice>=0.4.6
 playwright>=1.49,<2
+vosk>=0.3.45; sys_platform == "linux"
