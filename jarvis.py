@@ -1,3 +1,4 @@
+import atexit
 import base64, io, json, math, os, subprocess, threading, urllib.request
 import tkinter as tk
 from tkinter import messagebox
@@ -148,6 +149,32 @@ def talk():
 
 button = tk.Button(root, text="Talk", command=talk)
 button.pack(pady=(0, 10))
+
+wake_on = tk.BooleanVar(value=True)
+tk.Checkbutton(root, text="Listen for Hey Jarvis", variable=wake_on).pack()
+
+def stop_after_wake(rec):
+    if state.get("rec") is rec: talk()
+
+def watch_wake():
+    if state.pop("woke", False) and wake_on.get() and not state["busy"]:
+        root.bell()
+        say("JARVIS: Listening...")
+        talk()
+        root.after(5000, stop_after_wake, state["rec"])
+    root.after(100, watch_wake)
+
+def listen(proc):
+    for line in proc.stdout:
+        if line.strip() == "WAKE": state["woke"] = True
+
+py = os.path.expanduser("~/jarvis-voice/bin/python")
+if os.path.exists(py):
+    waker = subprocess.Popen([py, os.path.join(os.path.dirname(os.path.abspath(__file__)), "wake.py")],
+                             stdout=subprocess.PIPE, text=True)
+    atexit.register(waker.terminate)
+    threading.Thread(target=listen, args=(waker,), daemon=True).start()
+    watch_wake()
 
 entry.bind("<Return>", send)
 say("JARVIS: Ready, sir.")
