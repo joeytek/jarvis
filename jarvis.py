@@ -114,6 +114,7 @@ def poll():
             history.append({"role": "assistant", "content": text})
             d = json.loads(text)
             say("JARVIS: " + str(d.get("say", "")))
+            subprocess.Popen([os.path.join(os.path.dirname(os.path.abspath(__file__)), "speak.sh"), str(d.get("say", ""))])
             act(d)
         except Exception as e:
             say(f"Error: {e}")
