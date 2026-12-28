@@ -6,6 +6,23 @@ A desktop voice assistant by [Joeytek](https://github.com/joeytek). The PyQt6 HU
 
 **You can open links and searches in any browser registered as your system default.** For hands-free control of a page, choose a managed browser. Jarvis opens a separate profile and cannot see your ordinary tabs through that connection.
 
+## Does Jarvis work offline?
+
+**Partly.** Once installed, Jarvis can show the HUD and handle a few exact typed shortcuts without an internet connection or Gemini API key. Voice commands and general chat require Gemini Live.
+
+| Feature | What works offline on Linux Mint |
+| --- | --- |
+| HUD and system monitor | View CPU, memory, disk and battery readings where available. |
+| Volume | Type `volume 30` or `set volume to 25%` in the chat box. Requires `pactl`. Range is 0–100%. |
+| Brightness | Type `brightness 40`. Requires `brightnessctl` and access to `intel_backlight`. Range is 10–100%. |
+| Video fullscreen | Type `fullscreen` or `exit fullscreen` for an already loaded video in a managed browser. Streaming may stop when the buffer runs out. |
+| Wake word | With the optional model installed, “Hey Jarvis” is detected locally. Responding to the next sentence needs internet. |
+| Screen preview | You can capture and review a screenshot locally. Sending it for analysis needs internet. |
+
+**What still needs a connection?** Spoken instructions, general typed requests, web searches and AI explanations need internet. Jarvis also uses Gemini to interpret requests to launch apps, manage notes, set timers, control desktop players, list folders or run commands. Notes remain on disk while offline, and a timer already started can still notify you while your desktop session is running.
+
+**Try it offline:** Turn off **Spoken greeting on start**, end any Live session and disconnect Wi-Fi or Ethernet. Type `volume 30` in the Jarvis chat box. This changes your actual volume, so note the previous level first. Saying the same words aloud requires a connection.
+
 ## Choose how links open
 
 Run these commands from the extracted project folder. Chrome is the managed default to preserve existing setups. Set one mode per launch, or add an exported JARVIS_BROWSER setting to your private Linux configuration. A value in that file overrides the launch command.
