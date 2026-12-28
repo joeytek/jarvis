@@ -1,58 +1,81 @@
-# J.A.R.V.I.S. 6.2
+<p align="center"><img src="jarvis.png" width="128" alt="Cyan reactor"></p>
 
-A voice-controlled desktop assistant for Linux Mint with an animated holographic HUD.
-Built by [joeytek](https://github.com/joeytek).
+# J.A.R.V.I.S. 6.4
 
-## Features
-- Live voice and typed conversations (Gemini Live)
-- "Hey Jarvis" wake word
-- Animated reactor and system monitor
-- Browser control: search, pick results, play and pause videos
-- Help with practice questions from a web page
-- Open folders and list their contents
-- Run commands, only after you approve each one
+A desktop voice assistant by [Joeytek](https://github.com/joeytek). The PyQt6 HUD combines Gemini Live conversations, a voice-reactive reactor and system monitoring. Linux Mint with Cinnamon on X11 is the primary target.
 
-## Requirements
-Linux Mint (X11), Python 3.12, Google Chrome and a Gemini API key.
+**You can open links and searches in any browser registered as your system default.** For hands-free control of a page, choose a managed browser. Jarvis opens a separate profile and cannot see your ordinary tabs through that connection.
 
-## Install
-    git clone https://github.com/joeytek/jarvis.git ~/jarvis
-    python3 -m venv ~/jarvis-v6-env
-    ~/jarvis-v6-env/bin/pip install -r ~/jarvis/requirements.txt
+## Choose how links open
 
-Save your key in `~/.config/jarvis.env`:
+Run these commands from the extracted project folder. Chrome is the managed default to preserve existing setups. Set one mode per launch, or add an exported JARVIS_BROWSER setting to your private Linux configuration. A value in that file overrides the launch command.
 
-    export GEMINI_API_KEY='your-key'
+| Linux launch command | What it opens | What to expect |
+| --- | --- | --- |
+| `JARVIS_BROWSER=default sh run.sh` | Your system default | Links, Google and YouTube searches only. No page control. |
+| `JARVIS_BROWSER=chrome sh run.sh` | Installed Google Chrome | Managed profile. Original Linux integration. |
+| `JARVIS_BROWSER=edge sh run.sh` | Installed Microsoft Edge | Managed profile via the msedge channel. |
+| `JARVIS_BROWSER=chromium sh run.sh` | Playwright Chromium | Install its engine first. |
+| `JARVIS_BROWSER=firefox sh run.sh` | Playwright Firefox | Uses the Playwright build. Your regular Firefox profile stays separate. |
+| `JARVIS_BROWSER=webkit sh run.sh` | Playwright WebKit | A separate engine, without Safari integration. |
+| `JARVIS_BROWSER=brave sh run.sh` | Installed Brave | Experimental. Set JARVIS_BRAVE_PATH to the executable if needed. |
 
-## Run
-    sh ~/jarvis/run.sh
+App shortcuts such as Gmail use the system browser. For follow-up commands, start with a managed search. Try “Search YouTube for MKBHD”, wait for the results, then say “Play the first result” and “Full screen video”. Type `exit fullscreen` to return. Fullscreen requires an accessible video in the managed tab. Site changes, consent dialogs, embedded players and protected playback may limit automation. The separate desktop media tool can still control compatible players.
 
-The wake word also needs `openwakeword` installed in `~/jarvis-voice`.
+The table describes configuration options. This version still needs live validation on each browser. See [Playwright browser builds and channels](https://playwright.dev/python/docs/browsers).
 
-## Privacy and safety
-Microphone audio, messages, page text, file names and command results can be sent to Google.
-Read every command before clicking Yes.
+## Linux Mint setup
 
-## Things you can say
-- "Open YouTube and search for MKBHD"
-- "Play the first video", then "Pause it"
-- "Search Google for Python tutorials"
-- "Scroll down" or "Go back"
-- "Read this page and help me with the question"
-- "Open my Downloads folder and tell me what's there"
-- "Create a folder called projects" (asks before running)
-- "Open calculator"
+Use Python 3.12. From the project folder on a fresh setup, run the following. Existing V6 users can reuse their environment after checking dependencies.
 
-## Coming next
-System volume and brightness, window control, memory and coding tools.
+```bash
+sudo apt install python3-venv libportaudio2 libxcb-cursor0 pulseaudio-utils brightnessctl playerctl xdotool x11-utils libnotify-bin alsa-utils
+python3 -m venv ~/jarvis-v6-env
+source ~/jarvis-v6-env/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest -v
+sh run.sh --check
+```
 
-## Windows (experimental, not yet tested)
-Install Python 3.12, Git and Google Chrome, then in PowerShell:
+For the bundled engines, install only the one you want. For example, run `python -m playwright install firefox` in the activated environment. Replace firefox with chromium or webkit for those modes. Installed Chrome and Edge use their own executables.
 
-    git clone https://github.com/joeytek/jarvis.git
-    cd jarvis
-    py -3.12 -m venv venv
-    venv\Scripts\pip install -r requirements.txt
-    setx GEMINI_API_KEY "your-key"
+For a first session, enter your Gemini key at a hidden prompt in Bash.
 
-Open a new window and run `run.bat`. The "Hey Jarvis" wake word is Linux only for now.
+```bash
+read -rs -p 'Gemini API key: ' GEMINI_API_KEY
+echo
+export GEMINI_API_KEY
+sh run.sh
+```
+
+The launcher also sources your own trusted `~/.config/jarvis.env` if present. Keep it private. Use `export GEMINI_API_KEY=...` in that file. The app retains the supplied Gemini model defaults. Override JARVIS_LIVE_MODEL and JARVIS_SCREEN_MODEL if your account requires different models. Model access, billing and microphone permissions depend on your setup.
+
+## Try the features
+
+- **Memory** — Say “Remember that I like Python.” Reconnect and ask “What do you remember?” List notes before asking to forget a specific number. Jarvis stores requested notes, not an archive of conversations.
+- **Timers** — Say “Set a one-minute timer for tea.” Linux desktop notifications require a running session. Timers do not survive a reboot.
+- **Desktop controls** — Type `volume 30` or `brightness 40`. Brightness targets intel_backlight and has a 10% minimum. Playback uses playerctl with compatible players. Desktop fullscreen uses X11 window detection and a shortcut. Check the selected window when multiple players are open.
+- **Folders and commands** — Ask to list Downloads. Review any proposed shell command before approving it. Approval allows execution with your user permissions.
+- **Screen questions** — Review the screenshot before sending it. Reading a managed page can send its text without a screenshot.
+- **Wake word** — Optional on Linux. Requires arecord and a separate ~/jarvis-voice environment with openwakeword, its ONNX dependencies and Hey Jarvis model files. Start mic works independently.
+
+## Windows preview
+
+Untested on Windows. In PowerShell with Python 3.12 installed, run from the extracted folder.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest -v
+$env:JARVIS_BROWSER = "edge"
+.\run.cmd --check
+.\run.cmd
+```
+
+Set GEMINI_API_KEY privately in your environment for Live. The Windows preview targets the HUD, mic, chat, browser, notes, folder viewing and a limited app list. Linux shell tools, wake word, desktop media, brightness, volume and notification timers are disabled or unavailable.
+
+## Privacy and release checks
+
+Saved notes are plaintext in `~/.local/share/jarvis/memory.db`. The latest 40 are included in each Gemini Live session. Avoid saving sensitive information. Forgetting a note does not retract data already sent. Active mic audio, messages, page text, approved screenshots, filenames and command results can reach Google. The command filter is not a sandbox. Browser actions may affect signed-in accounts. Managed profiles under `~/.local/share/jarvis-*` persist between sessions. Chrome reuses the V6.3 managed profile. Keep profiles, databases, logs, keys and recordings out of Git.
+
+Run `python -m unittest -v` for offline tests. Run `JARVIS_BROWSER=chrome python check_browser.py` in the activated environment for a local page and tab test in a temporary profile. Repeat with each managed option. Test real playback, fullscreen, voice, timers and the taskbar separately. The executable retains its historical jarvis_v62.py filename and jarvis62 desktop ID for launcher compatibility. This version does not change existing shortcuts.
